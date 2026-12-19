@@ -37,7 +37,6 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Character and animation credits
-Vanguard • Mixamo, embedded in-game with animation blending, gear and color variations.
-https://www.mixamo.com/
-Three.js animation sample: https://threejs.org/examples/webgl_animation_skinning_blending.html
-The character is included for use as part of this game. No standalone asset license is granted.
+Quaternius — Ultimate Animated Character Pack (CC0), https://quaternius.com/
+GLB versions via https://github.com/Yametech12/ghostname-3d-assets
+Nine characters adapted for Riviera City with compressed geometry and selected animations.
