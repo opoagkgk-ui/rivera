@@ -1,0 +1,356 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>RIVIERA CITY</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;overflow:hidden;background:#393756;color:white;font: bold 13px Arial}canvas{display:block}#hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#12143048,transparent 23%,transparent 71%,#11142687);text-shadow:0 2px 6px #15162980}header,nav,footer,#meter,#radar,#touch{position:absolute}header{left:4%;top:5%;font:italic 1000 29px Arial;letter-spacing:2px}header b{color:#befd51;letter-spacing:-3px;margin-right:10px}small{display:block;font:700 10px Arial;letter-spacing:2px;margin-top:5px}nav{top:5%;right:4%;display:flex;gap:8px}button{pointer-events:auto;background:#11182ca8;border:1px solid #ffffff50;border-radius:12px;color:white;font:bold 14px Arial;padding:12px;cursor:pointer;backdrop-filter:blur(8px)}button:hover,button:active{background:#befd51;color:#142040}svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}#meter{bottom:6%;right:4%;text-align:right;font:italic 900 clamp(48px,7vw,98px)/.95 Arial;letter-spacing:-4px}#gear{font-size:22px;border:2px solid #c1ff61;color:#c1ff61;padding:3px 9px;border-radius:8px;letter-spacing:0;vertical-align:middle}#bar{height:7px;transform:skew(-22deg);background:#ffffff55;margin-top:9px;min-width:170px;mask:repeating-linear-gradient(90deg,black 0 7%,transparent 7% 8%)}#rpm{height:100%;background:#c1ff61}#radar{pointer-events:auto;left:4%;bottom:6%;width:clamp(128px,16vw,210px);border:2px solid #ffffffa0;box-shadow:0 4px 20px #12112a44;border-radius:50%;cursor:pointer}footer{bottom:5%;width:100%;text-align:center;font-size:12px}kbd{border:1px solid #ffffff77;padding:4px 7px;background:#1a203574;border-radius:5px;margin:0 4px 0 12px;font:bold 12px Arial}#touch{display:none;bottom:4%;width:100%;justify-content:space-between;padding:0 4%}#touch button{width:15vw;max-width:85px;height:62px;font-size:24px}#touch button:last-child{margin-left:5px}#msg{position:absolute;top:17%;width:100%;text-align:center}#radar.big{left:50%;bottom:50%;transform:translate(-50%,50%);width:min(79vw,78vh);border-radius:16px;box-shadow:0 0 0 100vmax #081026aa;z-index:4}
+@media(pointer:coarse),(max-width:750px){footer{display:none}#touch{display:flex}#radar,#meter{bottom:calc(6% + 65px)}#radar{width:min(24vw,27vh)}#meter{font-size:44px}#bar{min-width:110px}header{font-size:19px}small{font-size:8px}nav{gap:4px}button{padding:7px}}
+</style>
+<body><style>
+#stats,#action,#help,#toast,#cross,#quick{position:absolute}#stats{left:4%;top:calc(5% + 66px);font:800 18px Arial;text-shadow:0 2px 6px #101529}#cash{color:#c4ff68}#heat{color:#ffc464;letter-spacing:3px}#health{width:116px;height:5px;border-radius:4px;background:#11182baa;margin:6px 0}#hp{background:#69f7cf;height:100%}#arms,#work{font-size:11px;line-height:1.55}#action,#toast{width:max-content;max-width:65vw;left:50%;transform:translateX(-50%);padding:10px 16px;text-align:center;background:#121827de;border-radius:9px;bottom:13%;font-size:13px}#toast{top:21%;bottom:auto;color:#c5ff78}#cross{top:50%;left:50%;transform:translate(-50%,-50%);font:600 24px Arial;filter:drop-shadow(0 1px 3px #000)}#cityMenu{position:fixed;inset:0;display:grid;place-items:center;background:#070e1c91;z-index:18;padding:12px;backdrop-filter:blur(4px)}#cityMenu[hidden],#action:empty,#toast:empty{display:none}#cityMenu section{width:min(510px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#213348,#101621);border:1px solid #ffffff36;border-radius:24px;padding:24px;box-shadow:0 30px 90px #070d18aa}#cityMenu p{color:#ccd6e5;line-height:1.45;font-weight:400;margin:8px 0 16px}#cityMenu h2{margin:8px 0}#cityMenu button{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:7px;gap:12px;text-align:left}#cityMenu small{color:#bfff52}#cityMenu button span{font-size:12px;white-space:nowrap}#cityMenu button:last-child{justify-content:center;color:#14202b;background:#c2ff65}#quick{right:4%;top:calc(5% + 55px);display:flex;gap:5px}#quick button{padding:9px 11px;font-size:12px}#work{max-width:200px}#cityMenu section{scrollbar-width:thin}#touch button{max-width:74px}
+@media(max-width:900px),(pointer:coarse){#quick{right:2%;top:calc(5% + 41px);flex-wrap:wrap;justify-content:end;max-width:54vw}#quick button{font-size:10px;padding:7px}#stats{top:calc(5% + 40px);font-size:14px}#work{max-width:150px}#action{font-size:11px;padding:7px;bottom:26%;max-width:48vw}#toast{top:32%}#touch button{height:46px;width:13vw}#radar,#meter{bottom:calc(6% + 50px)}}
+@media(max-width:680px){#stats{top:calc(max(57px,12%) + 40px);left:2%}#quick{top:calc(max(57px,12%) + 40px)}#action{bottom:16%}#cityMenu section{padding:15px}}
+</style>
+<div id="cityMenu" hidden><section><small id="shopLabel"></small><h2 id="shopName"></h2><p id="shopInfo"></p><div id="shopItems"></div></section></div>
+<style>
+#boot,#garage{position:fixed;z-index:10;background:#111922eb;inset:0;display:grid;place-items:center;letter-spacing:1px}#garage{background:linear-gradient(90deg,#09121cf0,transparent 72%);justify-content:start;padding:4%;pointer-events:none}#garage[hidden],#boot[hidden]{display:none}
+#garage section{width:min(310px,43vw);max-height:92vh;overflow:auto;pointer-events:auto}
+#garage h2{font:italic 900 clamp(18px,2.4vw,36px) Arial;margin:10px 0}
+#garage button{margin:4px 3px 4px 0;font-size:12px;padding:11px}
+#garage small{margin-top:16px;color:#b5c3cc}#garage .on,#go{background:#bcfb58;color:#172131}
+#palette button{border-radius:50%;width:30px;height:30px}
+#go{width:98%;margin-top:22px!important}#boot{background:#111826;text-align:center;font:italic 900 32px Arial}#boot i{color:#bcfb58}
+#msg{font-size:12px;letter-spacing:1px}#gear{display:inline-block;min-width:36px;text-align:center}
+@media(max-width:600px){header{font-size:15px;left:2%}nav{right:2%;gap:3px}nav button{padding:6px}header b{margin-right:4px}#area{letter-spacing:1px}#garage button{padding:7px}#garage section{width:49vw}}
+</style>
+<div id=boot><div><i>///</i> RIVIERA<small id=statusText>ЗАГРУЗКА ПОБЕРЕЖЬЯ</small></div></div>
+<div id=garage hidden><section>
+<small>ГАРАЖ &nbsp; / &nbsp; 01–05</small><h2 id=titleCar></h2>
+<div id=models><button>458 Italia</button><button>Riviera GT</button></div>
+<small>ЦВЕТ КУЗОВА</small><div id=palette></div>
+<small>ВРЕМЯ СУТОК</small><div id=clockpick><button>Цикл</button><button>День</button><button>Закат</button><button>Ночь</button></div>
+<small>ПОГОДА</small><div id=weather><button>Ясно</button><button>Дождь</button></div>
+<small>ГРАФИКА</small><div id=quality><button>Лёгкая</button><button>Высокая</button></div>
+<button id=go>Выехать &nbsp; →</button></section></div>
+<div id=hud><div id="stats"><span id="cash"></span> <span id="heat"></span><div id="health"><div id="hp"></div></div><div id="arms"></div><div id="work"></div></div>
+<div id="action"></div><div id="toast"></div><div id="cross" hidden>＋</div>
+<div id="quick"><button id="leave">F · Выйти</button><button id="use">E · Рядом</button><button id="gun" hidden>Оружие</button><button id="fire" hidden>Огонь</button><button id="cityBtn">B · Город</button></div>
+<header><b>///</b>RIVIERA<small id=area>ЛАЗУРНЫЙ БЕРЕГ</small></header>
+<nav><button id="net">Соединение…</button><button id="openG" title="Гараж и погода (G)">Гараж</button><button id=sound title="Звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id=waves d="M17 10l5 5m0-5-5 5"/></svg></button><button id=view title="Камера (C)"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg></button><button id=reset title="На дорогу (R)"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button><button id=full title="Во весь экран"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav>
+<div id=tag hidden></div><div id=msg></div><div id=meter><span id=gear>D</span> <span id=speed>000</span><div id=bar><div id=rpm></div></div><small>КМ/Ч</small></div>
+<footer><kbd>WASD</kbd> Движение <kbd>F</kbd> Авто <kbd>E</kbd> Действие <kbd>M</kbd> GPS <kbd>G</kbd> Гараж</footer>
+<canvas id=radar width=640 height=640></canvas><div id=touch><div><button data-k=KeyA>◀</button><button data-k=KeyD>▶</button></div><div><button data-k=Space>≋</button><button data-k=KeyS>▼</button><button data-k=KeyW>▲</button></div></div></div><style>#tag,.pilotTag{position:absolute;background:#62ecff;color:#152239;transform:translate(-50%,-100%);padding:6px 10px;border-radius:8px;white-space:nowrap;font-size:11px;text-shadow:none}#net{color:#69edff}#net:hover{color:#16212a}#friends{display:grid;place-items:center;position:fixed;inset:0;z-index:20;background:#08121dd9}#friends section{max-height:92vh;overflow:auto;width:min(400px,90vw);border-radius:24px;padding:24px;background:#172334}#friends p{line-height:1.55;font-weight:400}#friends input{width:100%;user-select:text;padding:10px;border-radius:8px;border:0}#friends button{margin:4px 4px 2px 0;padding:10px}#friends button:disabled,[inert]{opacity:.48}#friends[hidden]{display:none}#models button{padding:7px!important}@media(max-width:680px){nav{top:max(57px,12%);gap:3px;left:2%;right:auto}header{top:3%}nav button{padding:6px;font-size:11px}#msg{top:22%}}</style><div id="friends" hidden><section><small>RIVIERA / CITY</small><h2 id="state"></h2><p><b id="mine"></b><br>Голубые метки — другие игроки. Откройте одну ссылку всей компанией.</p><input id="url" readonly><button id="copy">Копировать ссылку</button><button id="create">Новая комната</button><div><select id="drivers" aria-label="Выбери игрока" style="padding:10px;border-radius:8px"></select><button id="join">К игроку</button></div><button id="retry">Переподключить</button><button id="solo">Отключиться</button><p id="note">Для отдельного заезда создай комнату и отправь ссылку друзьям. Игровые данные передаются через EMQX.</p><button id="close" class="on">Вернуться</button></section></div>
+<script src="character.js"></script><script src="people.js"></script><script src="fleet.js"></script><script src="mqtt.js"></script><script src="network.js"></script><script src="drive.js"></script></body></html>
+<!--
+RIVIERA  /  Свободная езда
+
+Распакуйте архив целиком. Откройте index.html в Chrome или Edge с включённым
+аппаратным ускорением. Файл riviera.js должен находиться рядом. Интернет
+и установка дополнений не требуются. Папка source нужна только для разработки.
+
+WASD или стрелки — разгон, торможение, задний ход, поворот
+Пробел — ручник. Для заноса поверните на скорости и коротко нажмите пробел.
+C — ближняя камера, дальняя камера, салон
+Зажмите кнопку мыши или коснитесь экрана и потяните для осмотра.
+G — гараж, покраска, время, дождь и качество графики
+M или мини-карта — GPS. Нажмите на дорогу, чтобы задать маршрут.
+Повторно откройте карту, чтобы перенестись к цели или отменить маршрут.
+R — возврат на ближайшую продольную дорогу. Esc — закрытие карты или гаража.
+Динамик вверху включает звук. На телефоне удобнее горизонтальная ориентация.
+
+На карте белые линии обозначают обычные дороги, жёлтая — трассу A2,
+оранжевая — горный серпантин. В режиме «Цикл» круг суток занимает около
+32 минут. При низкой частоте кадров выберите «Гараж» → «Лёгкая».
+Параметры действуют до перезагрузки. Счётчик скорости показывает км/ч.
+
+RIVIERA — independent, unofficial driving demo. No affiliation with vehicle brands.
+Ferrari 458 Italia by vicent091036, CC BY 4.0
+https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6
+https://creativecommons.org/licenses/by/4.0/
+GLB and ambient occlusion map from https://threejs.org/examples/webgl_materials_car.html
+Changes include materials, wheel and steering animation, instrument display and lighting.
+Riviera GT, road and scenery geometry, procedural shaders and synthesized engine audio created for this demo.
+Poly Haven CC0 materials and environment, embedded in the game bundle
+https://polyhaven.com/a/asphalt_02
+https://polyhaven.com/a/aerial_grass_rock
+https://polyhaven.com/a/sand_01
+https://polyhaven.com/a/pine_bark
+https://polyhaven.com/a/concrete_wall_006
+https://polyhaven.com/a/venice_sunset
+https://polyhaven.com/license
+Draco decoder, Google, Apache 2.0, https://github.com/google/draco
+See DRACO-LICENSE.txt.
+Three.js r160 and examples
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+--------------------------------------------------------------------------------
+Files: docs/assets/js/ASCIIMathML.js
+
+Copyright (c) 2014 Peter Jipsen and other ASCIIMathML.js contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+Files: docs/assets/css/pygments/*
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <http://unlicense.org>
+
+-->
